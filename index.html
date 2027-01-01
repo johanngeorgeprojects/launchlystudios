@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>wasgood</title>
 <meta name="description" content="launchlystudios.com is for sale. Email ezzzzlx@gmail.com to purchase this domain.">
+<meta name="theme-color" content="#05060a">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="preload" href="instrument.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,17 +13,24 @@
 @font-face{font-family:Instrument;src:url(instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 *{margin:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
-body{height:100svh;padding:min(4vw,5svh) 4vw;background:#fff;color:#000;font-family:Instrument,system-ui,sans-serif}
-h1{font-size:min(17.4vw,35svh);font-weight:600;line-height:.9;letter-spacing:-.045em;margin-left:-.04em}
+body{height:100svh;padding:min(4vw,5svh) 4vw;background:#05060a;color:#f4f6fb;font-family:Instrument,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1{font-size:min(16.6vw,36svh);font-weight:700;line-height:.94;letter-spacing:-.025em;margin-left:-.03em;cursor:default}
 h1 span{display:block}
+.on h1{color:transparent}
+.on h1::selection,.on h1 ::selection{background:none}
 p{margin-top:min(5vw,6svh);font-size:clamp(15px,min(2vw,4.5svh),32px);line-height:1.35;letter-spacing:-.015em;max-width:34em}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible{outline:2px solid;outline-offset:4px}
+i{font-style:normal}
+@media (max-aspect-ratio:4/5){h1{font-size:min(31vw,17.5svh)}h1 i{display:block}p{margin-top:5svh;font-size:clamp(15px,4.4vw,26px)}}
 </style>
 </head>
 <body>
-<h1><span>We’re two </span><span>steps ahead</span></h1>
+<canvas aria-hidden="true"></canvas>
+<h1><span><i>We’re </i><i>two </i></span><span><i>steps </i><i>ahead</i></span></h1>
 <p>Email <a href="mailto:ezzzzlx@gmail.com?subject=launchlystudios.com">ezzzzlx@gmail.com</a> to purchase this domain, emails checked daily.</p>
+<script src="ascii.js"></script>
 </body>
 </html>
