@@ -28,7 +28,7 @@
     cw=Math.max(4,Math.round(Math.max(3,Math.min(7.5,fs/42))*dpr));ch=Math.round(cw*1.75);
     cols=Math.ceil(cv.width/cw);rows=Math.ceil(cv.height/ch);m.width=cols*SX;m.height=rows*SY;
     front=new Float32Array(cols*rows);back=new Float32Array(cols*rows);
-    var r=document.createRange();groups=[h1,document.querySelector('.price')].map(function(el){
+    var r=document.createRange();groups=[h1].map(function(el){
       var g={fs:parseFloat(getComputedStyle(el).fontSize),l:[]},w=document.createTreeWalker(el,4),n,b=el.getBoundingClientRect();
       while(n=w.nextNode())for(var i=0;i<n.data.length;i++){if(!n.data[i].trim())continue;r.setStart(n,i);r.setEnd(n,i+1);var q=r.getBoundingClientRect();g.l.push({s:n.data[i],x:q.left,y:q.top+q.height/2,w:q.width})}
       g.x=b.left;g.y=b.top;g.h=b.height;g.w=Math.max.apply(0,g.l.map(function(l){return l.x+l.w}))-b.left;
