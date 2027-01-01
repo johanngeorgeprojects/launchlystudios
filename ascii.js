@@ -6,7 +6,7 @@
   if(!c)return;
   var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   var RAMP=" `:;^=L/isCZObQ#",EDGE='-/|\\',G=RAMP+EDGE,LV=28,SX=3,SY=4;
-  var W,H,dpr,cw,ch,cols,rows,atlas,letters,fs,box,note,m=document.createElement('canvas'),mc=m.getContext('2d',{willReadFrequently:true});
+  var W,H,dpr,cw,ch,cols,rows,atlas,groups,fs,box,note,m=document.createElement('canvas'),mc=m.getContext('2d',{willReadFrequently:true});
   var front,back,lx=.3,ly=.2,tx=null,ty=null,mx=-9e9,my=-9e9,heat=0;
 
   function mix(a,b,t){return [0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)})}
@@ -25,25 +25,30 @@
     dpr=Math.min(devicePixelRatio||1,2.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
     fs=parseFloat(getComputedStyle(h1).fontSize);
     // small enough that every letter stroke is several characters wide
-    cw=Math.max(4,Math.round(Math.max(3,Math.min(9,fs/39))*dpr));ch=Math.round(cw*1.75);
+    cw=Math.max(4,Math.round(Math.max(3,Math.min(7.5,fs/42))*dpr));ch=Math.round(cw*1.75);
     cols=Math.ceil(cv.width/cw);rows=Math.ceil(cv.height/ch);m.width=cols*SX;m.height=rows*SY;
     front=new Float32Array(cols*rows);back=new Float32Array(cols*rows);
-    letters=[];var r=document.createRange(),w=document.createTreeWalker(h1,4),n;
-    while(n=w.nextNode())for(var i=0;i<n.data.length;i++){if(n.data[i]===' ')continue;r.setStart(n,i);r.setEnd(n,i+1);var b=r.getBoundingClientRect();letters.push({s:n.data[i],x:b.left,y:b.top+b.height/2,w:b.width})}
-    var b=h1.getBoundingClientRect(),right=Math.max.apply(0,letters.map(function(l){return l.x+l.w}));
-    box={x:b.left,y:b.top,w:right-b.left,h:b.height};
-    mc.font='700 '+fs+'px Instrument,system-ui,sans-serif';var q=mc.measureText('x');
-    var up=q.fontBoundingBoxAscent||fs*.97,dn=q.fontBoundingBoxDescent||fs*.25;letters.forEach(function(l){l.y+=(up-dn)/2});
+    var r=document.createRange();groups=[h1,document.querySelector('.price')].map(function(el){
+      var g={fs:parseFloat(getComputedStyle(el).fontSize),l:[]},w=document.createTreeWalker(el,4),n,b=el.getBoundingClientRect();
+      while(n=w.nextNode())for(var i=0;i<n.data.length;i++){if(!n.data[i].trim())continue;r.setStart(n,i);r.setEnd(n,i+1);var q=r.getBoundingClientRect();g.l.push({s:n.data[i],x:q.left,y:q.top+q.height/2,w:q.width})}
+      g.x=b.left;g.y=b.top;g.h=b.height;g.w=Math.max.apply(0,g.l.map(function(l){return l.x+l.w}))-b.left;
+      mc.font='700 '+g.fs+'px Instrument,system-ui,sans-serif';var m0=mc.measureText('x'),up=m0.fontBoundingBoxAscent||g.fs*.97,dn=m0.fontBoundingBoxDescent||g.fs*.25;
+      g.l.forEach(function(l){l.y+=(up-dn)/2});return g});
+    box=groups[0];
     var p=document.querySelector('p');r.selectNodeContents(p);note=r.getBoundingClientRect();
     build();
   }
   // the heading drawn tiny, one small block of pixels per character cell
-  function mask(out,turn,tilt,ox,oy){
-    var kx=SX*dpr/cw,ky=SY*dpr/ch,X=box.x+box.w/2,Y=box.y+box.h/2;
-    mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#000';mc.fillRect(0,0,m.width,m.height);mc.fillStyle=mc.strokeStyle='#fff';mc.lineWidth=fs*.022;mc.lineJoin='round';
-    mc.font='700 '+fs+'px Instrument,system-ui,sans-serif';
-    var sx=Math.cos(turn*1.4);mc.setTransform(kx*sx,ky*turn*.10,kx*tilt,ky,kx*(X-X*sx-Y*tilt+ox),ky*(Y-Y-X*turn*.10+oy));
-    letters.forEach(function(l){mc.fillText(l.s,l.x,l.y);mc.strokeText(l.s,l.x,l.y)});
+  // ex, ey: how far to smear it, which gives the letters their side walls
+  function mask(turn,tilt,ex,ey){
+    var kx=SX*dpr/cw,ky=SY*dpr/ch,sx=Math.cos(turn*1.4);
+    mc.setTransform(1,0,0,1,0,0);mc.fillStyle='#000';mc.fillRect(0,0,m.width,m.height);mc.fillStyle=mc.strokeStyle='#fff';mc.lineJoin='round';
+    groups.forEach(function(g){
+      var X=g.x+g.w/2,Y=g.y+g.h/2,n=ex||ey?5:0;mc.font='700 '+g.fs+'px Instrument,system-ui,sans-serif';mc.lineWidth=g.fs*(g===box?.022:.03);
+      for(var k=n?1:0;k<=n;k++){var q=n?k/n*g.fs:0;
+        mc.setTransform(kx*sx,ky*turn*.10,kx*tilt,ky,kx*(X-X*sx-Y*tilt+ex*q),ky*(-X*turn*.10+ey*q));
+        g.l.forEach(function(l){mc.fillText(l.s,l.x,l.y);mc.strokeText(l.s,l.x,l.y)})}
+    });
   }
   function read(out){
     var d=mc.getImageData(0,0,m.width,m.height).data,w=m.width;
@@ -55,9 +60,8 @@
 
   function draw(t,intro){
     var turn=.16*Math.sin(t*.55)+(lx-.5)*.16,tilt=-.05*Math.sin(t*.55+.5)-(lx-.5)*.05;
-    var dx=fs*(.055*Math.sin(t*.55+.3)+.02+(lx-.5)*.05),dy=fs*(.045+.02*Math.cos(t*.43)+(ly-.5)*.03),k;
-    mask(0,turn,tilt,0,0);read(front);
-    mask(0,turn,tilt,dx,dy);for(k=1;k<5;k++){mc.save();var T=mc.getTransform();T.e-=dx*k/5*SX*dpr/cw;T.f-=dy*k/5*SY*dpr/ch;mc.setTransform(T);letters.forEach(function(l){mc.fillText(l.s,l.x,l.y);mc.strokeText(l.s,l.x,l.y)});mc.restore()}read(back);
+    mask(turn,tilt,0,0);read(front);
+    mask(turn,tilt,.055*Math.sin(t*.55+.3)+.02+(lx-.5)*.05,.045+.02*Math.cos(t*.43)+(ly-.5)*.03);read(back);
     c.fillStyle='#05060a';c.fillRect(0,0,cv.width,cv.height);
     var F=front,B=back,px=cw/dpr,py=ch/dpr,band=((t*.17)%1.5-.25)*(box.w+box.h),tick=Math.floor(t*7);
     for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
@@ -67,7 +71,7 @@
       if(f>.5){
         var l=x?F[i-1]:0,R=x<cols-1?F[i+1]:0,u=y?F[i-cols]:0,d=y<rows-1?F[i+cols]:0;
         // light: top left of the heading is bright, falling to blue, plus a sweep and the pointer
-        var u1=(X-box.x)/box.w,v1=(Y-box.y)/box.h,s=(X-box.x)+(Y-box.y)*.6-band,lit=.90-.24*u1-.24*v1+.5*Math.exp(-s*s/(fs*fs*.35))+.55*near;
+        var u1=(X-box.x)/box.w,v1=Math.min(1,(Y-box.y)/box.h),s=(X-box.x)+(Y-box.y)*.6-band,lit=.90-.24*u1-.24*v1+.5*Math.exp(-s*s/(fs*fs*.35))+.55*near;
         lit+=(noise(X/fs*3.2+t*.35,Y/fs*3.2-t*.22)-.5)*.42;
         if(l<.5||R<.5||u<.5||d<.5){
           var gx=(R-l)/px,gy=(d-u)/py;if(!gx&&!gy)gy=1;

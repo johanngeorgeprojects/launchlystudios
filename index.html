@@ -13,24 +13,26 @@
 @font-face{font-family:Instrument;src:url(instrument.woff2) format("woff2");font-weight:400 700;font-display:swap}
 *{margin:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
-body{height:100svh;padding:min(4vw,5svh) 4vw;background:#05060a;color:#f4f6fb;font-family:Instrument,system-ui,sans-serif}
+body{height:100svh;display:flex;flex-direction:column;align-items:flex-start;padding:min(4vw,5svh) 4vw;background:#05060a;color:#f4f6fb;font-family:Instrument,system-ui,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-h1{font-size:min(16.6vw,36svh);font-weight:700;line-height:.94;letter-spacing:-.025em;margin-left:-.03em;cursor:default}
+h1{font-size:min(16.6vw,29svh);font-weight:700;line-height:.94;letter-spacing:-.025em;margin-left:-.03em;cursor:default}
 h1 span{display:block}
-.on h1{color:transparent}
-.on h1::selection,.on h1 ::selection{background:none}
-p{margin-top:min(5vw,6svh);font-size:clamp(15px,min(2vw,4.5svh),32px);line-height:1.35;letter-spacing:-.015em;max-width:34em}
+.price{margin-top:auto;font-size:min(15vw,26svh);font-weight:700;line-height:.92;letter-spacing:.035em;white-space:nowrap;cursor:default}
+.on h1,.on .price{color:transparent}
+.on .price::selection,.on h1::selection,.on h1 ::selection{background:none}
+.note{margin-top:min(4vw,4svh);font-size:clamp(15px,min(2vw,4.5svh),32px);line-height:1.35;letter-spacing:-.015em;max-width:34em}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible{outline:2px solid;outline-offset:4px}
 i{font-style:normal}
-@media (max-aspect-ratio:4/5){h1{font-size:min(31vw,17.5svh)}h1 i{display:block}p{margin-top:5svh;font-size:clamp(15px,4.4vw,26px)}}
+@media (max-aspect-ratio:4/5){h1{font-size:min(31vw,16svh)}h1 i{display:block}.price{font-size:min(26.5vw,16svh)}.note{margin-top:4svh;font-size:clamp(15px,4.4vw,26px)}}
 </style>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
 <h1><span><i>We’re </i><i>two </i></span><span><i>steps </i><i>ahead</i></span></h1>
-<p>Email <a href="mailto:ezzzzlx@gmail.com?subject=launchlystudios.com">ezzzzlx@gmail.com</a> to purchase this domain, emails checked daily.</p>
+<p class="note">Email <a href="mailto:ezzzzlx@gmail.com?subject=launchlystudios.com">ezzzzlx@gmail.com</a> to purchase this domain, emails checked daily.</p>
+<p class="price">$20US</p>
 <script src="ascii.js"></script>
 </body>
 </html>
